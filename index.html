@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>「치이카와」 쟁탈전이 비추는 캐릭터 소비의 전환점 | 인터랙티브 리포트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fff9fb;
+      --surface: #ffffff;
+      --surface-soft: #fff0f5;
+      --surface-blue: #f0f6ff;
+      --primary: #e05a84;
+      --primary-dark: #c43f69;
+      --secondary: #5b84c4;
+      --accent: #f4c542;
+      --text: #22222a;
+      --text-muted: #5c5c6b;
+      --border: #f0dce3;
+      --shadow: 0 10px 30px rgba(224, 90, 132, 0.08);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(90deg, rgba(224, 90, 132, 0.04) 50%, transparent 50%),
+        linear-gradient(rgba(224, 90, 132, 0.04) 50%, transparent 50%);
+      background-size: 40px 40px;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* Top Progress Bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--secondary));
+      z-index: 1000;
+      transition: width 0.1s ease-out;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--primary); }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff !important;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(224, 90, 132, 0.28);
+      transition: transform 0.2s, background 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-download:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      letter-spacing: 0.03em;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 900;
+      line-height: 1.28;
+      margin-bottom: 18px;
+      color: var(--text);
+    }
+    .hero h1 span { color: var(--primary); }
+    .hero-sub {
+      max-width: 760px;
+      margin: 0 auto 28px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+    .hero-meta {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin: 36px 0 60px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s;
+    }
+    .kpi-card:hover { transform: translateY(-4px); }
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .kpi-card.blue .kpi-value { color: var(--secondary); }
+    .kpi-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .kpi-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Section */
+    section { padding: 48px 0; }
+    .section-header {
+      margin-bottom: 28px;
+    }
+    .section-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 800;
+    }
+
+    /* Media Showcase */
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .media-grid { grid-template-columns: 1fr; }
+    }
+    .media-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .media-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .media-card video, .media-card img {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      display: block;
+    }
+    .media-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip-btn.active, .chip-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Interactive Chapters */
+    .chapter-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(224, 90, 132, 0.22);
+    }
+    .chapter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .chapter-panel.active { display: block; }
+    .chapter-panel h3 {
+      font-size: 1.35rem;
+      color: var(--primary-dark);
+      margin-bottom: 16px;
+    }
+    .chapter-panel p {
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .highlight-box {
+      background: var(--surface-blue);
+      border-left: 4px solid var(--secondary);
+      padding: 16px 20px;
+      border-radius: 0 12px 12px 0;
+      margin-top: 18px;
+      font-size: 0.95rem;
+    }
+
+    /* Regulation Table */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+    th {
+      background: var(--surface-soft);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Governance Checklist */
+    .gov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .gov-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .gov-card.checked {
+      border-color: var(--primary);
+      background: var(--surface-soft);
+    }
+    .gov-card h4 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .gov-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+      background: var(--surface);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <header>
+    <div class="nav-inner">
+      <a href="#" class="brand">★ 치이카와 IP 경제학 리포트</a>
+      <nav class="nav-links">
+        <a href="#media">영상 &amp; GIF</a>
+        <a href="#chapters">본문 분석</a>
+        <a href="#regulation">글로벌 규제</a>
+        <a href="#governance">거버넌스</a>
+        <a href="dashboard.html">📊 대시보드</a>
+        <a href="치이카와_쟁탈전_번역본.pdf" download="치이카와_쟁탈전_번역본.pdf" class="btn-download">
+          ⬇ 번역본 PDF 다운로드
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <span class="badge">OWLS CONSULTING GROUP · 한국어 번역본 인터랙티브 리포트</span>
+      <h1>「치이카와」 쟁탈전이 비추는<br /><span>캐릭터 소비의 전환점</span></h1>
+      <p class="hero-sub">
+        한정·랜덤·SNS로 부풀어 오르는 수집 열기, 해피세트와 포켓카로 넓어지는 판매 규칙 재검토.<br />
+        기업에 묻는 <strong>「열광의 거버넌스」</strong>와 새로운 책임을 입체적으로 살펴봅니다.
+      </p>
+      <p class="hero-meta">저자: 주식회사 오울즈컨설팅그룹 매니저 단바 고모모(丹波 小桃) · 2026년 9월 17일자 JBpress 기사 기반</p>
+      <div class="hero-actions">
+        <a href="치이카와_쟁탈전_번역본.pdf" download="치이카와_쟁탈전_번역본.pdf" class="btn-download">
+          ⬇ 번역본 PDF 원문 다운로드
+        </a>
+        <a href="#media" class="btn-secondary">▶ 모션그래픽 영상 보기</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value" data-target="1009" data-suffix="만 명">0</div>
+          <div class="kpi-label">영화 치이카와 누적 관객</div>
+          <div class="kpi-desc">2026년 7월 개봉 『인어 섬의 비밀』</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-value" data-target="146" data-suffix="억 엔+">0</div>
+          <div class="kpi-label">누적 흥행 수입</div>
+          <div class="kpi-desc">수량 한정·랜덤 입장객 특전 열풍</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" data-target="70" data-suffix="%">0</div>
+          <div class="kpi-label">물가 상승 「절약 피로」</div>
+          <div class="kpi-desc">2025년 7,622명 대상 설문조사</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-value" data-target="40" data-suffix="%+">0</div>
+          <div class="kpi-label">「작은 사치」로 해소</div>
+          <div class="kpi-desc">1회당 예산 1,000엔 미만 약 40%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Media Showcase -->
+    <section id="media">
+      <div class="section-header">
+        <div class="section-tag">MEDIA SHOWCASE</div>
+        <h2 class="section-title">모션그래픽 영상 &amp; 요약 GIF 재생</h2>
+      </div>
+      <div class="media-grid">
+        <div class="media-card">
+          <h3>
+            <span>🎬 한국어 나레이션 모션그래픽 (MP4)</span>
+          </h3>
+          <video id="motion-video" controls autoplay muted loop playsinline preload="auto">
+            <source src="치이카와%20영상.mp4" type="video/mp4" />
+            브라우저가 MP4 재생을 지원하지 않습니다.
+          </video>
+          <div class="media-controls">
+            <button id="mute-toggle" class="chip-btn active" onclick="toggleMute(this)">🔇 소리 켜기 (현재 음소거)</button>
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">재생 속도:</span>
+            <button class="chip-btn active" onclick="setSpeed(1.0, this)">1.0x</button>
+            <button class="chip-btn" onclick="setSpeed(1.25, this)">1.25x</button>
+            <button class="chip-btn" onclick="setSpeed(1.5, this)">1.5x</button>
+          </div>
+        </div>
+
+        <div class="media-card">
+          <h3>
+            <span>✨ 핵심 요약 모션그래픽 (GIF)</span>
+          </h3>
+          <img id="motion-gif" src="치이카와%20gif.gif" alt="치이카와 쟁탈전 요약 GIF" />
+          <div class="media-controls">
+            <span style="font-size:0.82rem; color:var(--text-muted);">자동 반복 재생 중</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Chapters -->
+    <section id="chapters">
+      <div class="section-header">
+        <div class="section-tag">DEEP DIVE</div>
+        <h2 class="section-title">리포트 핵심 챕터 인터랙티브 탐색</h2>
+      </div>
+
+      <div class="chapter-tabs">
+        <button class="tab-btn active" onclick="openChapter(0, this)">1. 좋아함이 쟁탈전으로</button>
+        <button class="tab-btn" onclick="openChapter(1, this)">2. 일상이 된 수집 소비</button>
+        <button class="tab-btn" onclick="openChapter(2, this)">3. 모으는 것의 엔터화</button>
+        <button class="tab-btn" onclick="openChapter(3, this)">4. 누구에게 팔 것인가</button>
+        <button class="tab-btn" onclick="openChapter(4, this)">5. 열광 관리의 책임</button>
+      </div>
+
+      <div class="chapter-panel active">
+        <h3>1. 「좋아함」이 「쟁탈전」으로 바뀔 때</h3>
+        <p>2026년 7월 개봉한 『영화 치이카와: 인어 섬의 비밀』은 누적 관객 1,009만 명, 흥행 수입 146억 엔을 돌파했습니다. 영화의 인기와 함께 수량 한정·랜덤 입장객 특전이 화제를 모으며 전매 방지 규칙까지 도입되었습니다.</p>
+        <p>맥도날드 해피세트 「치이카와」 역시 2025년 매점·전매와 음식물 폐기 논란 이후, 2026년에는 공식 앱 구매권 필수 및 구매 개수 제한 등 판매 방식 자체에 깊이 들어간 대책이 도입되었습니다.</p>
+        <div class="highlight-box">
+          <strong>핵심 인사이트:</strong> 캐릭터 비즈니스에서는 이제 단순 마케팅뿐만 아니라, 열광을 어떻게 만들고 억제하며 누구에게 전할 것인가를 다루는 <strong>「열광의 거버넌스」</strong>가 요구되고 있습니다.
+        </div>
+      </div>
+
+      <div class="chapter-panel">
+        <h3>2. 마니아의 취미에서 성인의 일상 소비로</h3>
+        <p>과거에는 같은 작품의 상품을 여러 종류 갖추거나 희귀한 한 점을 찾는 행위에 '마니아', '컬렉터'라는 색채가 강했습니다.</p>
+        <p>그러나 지금은 캡슐토이, 블라인드 박스, 트레이딩 카드를 통해 "소액으로 하나 시험해 본다", "가능하면 전부 모으고 싶다"는 소비가 성인을 포함한 폭넓은 계층의 일상적인 오락으로 확산되었습니다.</p>
+        <div class="highlight-box">
+          <strong>배경 심리:</strong> 큰 지출에는 신중해지면서도, 일상의 <strong>「수백 엔의 작은 행복」</strong>만은 놓지 않으려 하는 생활자 심리가 자리 잡고 있습니다.
+        </div>
+      </div>
+
+      <div class="chapter-panel">
+        <h3>3. 「모으는 것」 그 자체가 엔터테인먼트가 되었다</h3>
+        <p>2025년 7,622명 대상 조사에서 약 70%가 물가 상승으로 인한 「절약 피로」를 느끼고 있었으며, 40% 이상이 이를 「작은 사치(プチ贅沢)」로 해소하고 있었습니다.</p>
+        <p>소비자가 구매하는 것은 단순한 피규어나 카드가 아니라, 일상의 작은 보상, 랜덤으로 얻어지는 고양감, 자기표현까지 포함한 체험 그 자체입니다. 여기에 SNS의 개봉 영상과 품절 인증이 결합되어 욕구를 증폭시킵니다.</p>
+        <div class="highlight-box">
+          <strong>증폭 메커니즘:</strong> 「수량·기간 한정」 + 「시크릿/컴플리트 요소」 + 「SNS 인증」이 맞물려 '갖고 싶다'가 '지금 손에 넣어야 한다'로 바뀝니다.
+        </div>
+      </div>
+
+      <div class="chapter-panel">
+        <h3>4. 물어야 할 것은 소비자의 모럴인가?</h3>
+        <p>열광이 커진 끝에서 표면화되는 것은 <strong>「누가 상품을 살 수 있는가」</strong>라는 문제입니다.</p>
+        <p>트레이딩 카드 숍을 운영하는 주식회사 AZism은 2026년 8월, 성인 컬렉션 수요로 인해 아이들이 상품을 사기 어려워지자 포켓몬 카드 관련 상품에 <strong>「초·중학생 한정 판매 프레임」</strong>을 마련해 어린이를 위한 구매 시간과 수량을 확보했습니다.</p>
+        <div class="highlight-box">
+          <strong>구조적 과제:</strong> 소비자의 도덕성에만 맡기기보다, 기업이 판매 규칙과 유통 구조를 설계하여 공정한 접근성을 보장해야 할 시점입니다.
+        </div>
+      </div>
+
+      <div class="chapter-panel">
+        <h3>5. 기업에 묻는 「열광을 매니지먼트하는 책임」</h3>
+        <p>해피세트 구매권 제한, 영화 치이카와 배포 규칙, 포켓몬 카드 어린이 한정 판매는 모두 높아진 수요를 그대로 매출로만 바꾸지 않고 <strong>「누구에게, 어떻게 전할 것인가」</strong>를 고민하기 시작했다는 공통점이 있습니다.</p>
+        <p>다만 한 기업만 제한하면 수요가 타사로 흐를 수 있으므로 업계를 가로지르는 논의와 가이드라인 정비가 필요합니다.</p>
+        <div class="highlight-box">
+          <strong>결론:</strong> 「얼마나 갖고 싶게 만들 수 있는가」가 아니라 <strong>「어떻게 갖고 싶게 만들 것인가」</strong>라는 관점에서 팬의 열광을 오래 건강하게 키우는 거버넌스가 필요합니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- Regulation Table -->
+    <section id="regulation">
+      <div class="section-header">
+        <div class="section-tag">GLOBAL POLICY</div>
+        <h2 class="section-title">국가별 랜덤 굿즈·블라인드 박스 규제 비교</h2>
+      </div>
+      <div class="filter-bar">
+        <button class="chip-btn active" onclick="filterTable('all', this)">전체 보기</button>
+        <button class="chip-btn" onclick="filterTable('일본', this)">일본</button>
+        <button class="chip-btn" onclick="filterTable('중국', this)">중국</button>
+        <button class="chip-btn" onclick="filterTable('싱가포르', this)">싱가포르</button>
+      </div>
+      <div class="table-wrap">
+        <table id="reg-table">
+          <thead>
+            <tr>
+              <th>구분 / 국가</th>
+              <th>주요 제도 · 조치</th>
+              <th>핵심 내용 및 초점</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-country="일본">
+              <td><strong>일본</strong></td>
+              <td>경품표시법</td>
+              <td>「카드 맞추기」 규제 등 경품 배분 방식 중심 규제; 랜덤 굿즈 자체는 규제 외곽</td>
+            </tr>
+            <tr data-country="중국">
+              <td><strong>중국 (2023년)</strong></td>
+              <td>맹합경영행위규범지인(盲盒経営行為規範指引)</td>
+              <td>확률·수량 정보 개시 요구, 구매 상한 장려, 8세 미만 판매 금지, 음식 조합 시 과도 주문 유도 금지</td>
+            </tr>
+            <tr data-country="싱가포르">
+              <td><strong>싱가포르 (2026년)</strong></td>
+              <td>내무성 신규 규제 방침</td>
+              <td>블라인드 박스 및 트레이딩 카드 게임의 「도박 유발 리스크」 억제</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Governance Checklist -->
+    <section id="governance">
+      <div class="section-header">
+        <div class="section-tag">GOVERNANCE CHECKLIST</div>
+        <h2 class="section-title">기업을 위한 「열광의 거버넌스」 4대 점검 항목</h2>
+      </div>
+      <div class="gov-grid">
+        <div class="gov-card" onclick="this.classList.toggle('checked')">
+          <h4><span>01. 타깃 접근성</span><span>☑</span></h4>
+          <p>「누구에게 전할 것인가」 — 어린이·일반 팬이 리셀러에 밀리지 않도록 구매 기회를 설계했는가?</p>
+        </div>
+        <div class="gov-card" onclick="this.classList.toggle('checked')">
+          <h4><span>02. 구매 수량 통제</span><span>☑</span></h4>
+          <p>「어디까지 구매를 인정할 것인가」 — 1인당 구매 제한 및 앱 인증 등 매점·전매 방지 장치가 있는가?</p>
+        </div>
+        <div class="gov-card" onclick="this.classList.toggle('checked')">
+          <h4><span>03. 확률·정보 투명성</span><span>☑</span></h4>
+          <p>「랜덤성·희소성과 확률 정보를 어떻게 다룰 것인가」 — 과도한 사행심을 자극하지 않고 투명하게 공개하는가?</p>
+        </div>
+        <div class="gov-card" onclick="this.classList.toggle('checked')">
+          <h4><span>04. 외부효과 관리</span><span>☑</span></h4>
+          <p>「2차 유통이나 대량 폐기 등 부의 영향을 낳지 않는가」 — 음식물 폐기나 과열 리셀을 예방하는가?</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>「치이카와」 쟁탈전이 비추는 캐릭터 소비의 전환점 · 인터랙티브 웹 리포트</p>
+    <p style="margin-top:6px;">원문: OWLS CONSULTING GROUP (단바 고모모) | 번역본 PDF 다운로드 및 모션그래픽 MP4/GIF 포함</p>
+  </footer>
+
+  <script>
+    // Scroll Progress Bar
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const scrolled = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('scroll-progress').style.width = scrolled + '%';
+    });
+
+    // KPI Count-up Animation
+    const counters = document.querySelectorAll('.kpi-value');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseInt(el.dataset.target, 10);
+        const suffix = el.dataset.suffix || '';
+        let current = 0;
+        const step = Math.max(1, Math.ceil(target / 40));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          el.textContent = current.toLocaleString() + suffix;
+        }, 25);
+        observer.unobserve(el);
+      });
+    }, { threshold: 0.3 });
+    counters.forEach(c => observer.observe(c));
+
+    // Video Speed Control & Mute Toggle
+    function toggleMute(btn) {
+      const video = document.getElementById('motion-video');
+      video.muted = !video.muted;
+      if (video.muted) {
+        btn.textContent = '🔇 소리 켜기 (현재 음소거)';
+        btn.classList.add('active');
+      } else {
+        btn.textContent = '🔊 소리 끄기';
+        btn.classList.remove('active');
+      }
+    }
+
+    function setSpeed(rate, btn) {
+      const video = document.getElementById('motion-video');
+      video.playbackRate = rate;
+      document.querySelectorAll('.media-controls .chip-btn:not(#mute-toggle)').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Chapter Tabs
+    function openChapter(idx, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.chapter-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.chapter-panel')[idx].classList.add('active');
+    }
+
+    // Regulation Table Filter
+    function filterTable(country, btn) {
+      document.querySelectorAll('#regulation .chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#reg-table tbody tr').forEach(row => {
+        row.style.display = (country === 'all' || row.dataset.country === country) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

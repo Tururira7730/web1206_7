@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>「치이카와」 쟁탈전 & 캐릭터 소비 전환점 — 인터랙티브 대시보드</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --primary: #2563EB;
+      --accent: #EC4899;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+      --slate: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--slate);
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      padding: 20px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+    }
+    .title-area h1 { font-size: 1.35rem; font-weight: 900; }
+    .title-area p { font-size: 0.85rem; color: #CBD5E1; margin-top: 2px; }
+    .upload-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px dashed #94A3B8;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .upload-box:hover { background: rgba(255, 255, 255, 0.18); }
+    .upload-box input[type="file"] { display: none; }
+    .upload-label { font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .status-pill {
+      font-size: 0.78rem;
+      background: var(--emerald);
+      color: #FFFFFF;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      border-top: 4px solid var(--primary);
+    }
+    .kpi-card:nth-child(2n) { border-top-color: var(--accent); }
+    .kpi-card:nth-child(3n) { border-top-color: var(--amber); }
+    .kpi-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 1.55rem; font-weight: 900; margin: 4px 0; color: var(--slate); }
+    .kpi-sub { font-size: 0.78rem; color: #475569; }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .panel h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chart-box { position: relative; height: 250px; }
+
+    /* Filterable Chapter Explorer */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--slate);
+      transition: all 0.15s;
+    }
+    .filter-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .select-box, .search-box {
+      padding: 7px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .search-box { flex: 1; min-width: 200px; }
+    .search-box:focus, .select-box:focus { border-color: var(--primary); }
+
+    .chapter-table-wrap { overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    table.data-table th, table.data-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.data-table th {
+      background: #F8FAFC;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #DBEAFE;
+      color: #1D4ED8;
+      margin: 2px 2px 0 0;
+    }
+    .badge.pink { background: #FCE7F3; color: #BE185D; }
+
+    /* 4 Questions & Governance */
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .q-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .q-card h3 { font-size: 0.95rem; color: var(--accent); margin-bottom: 4px; }
+    .q-card .q-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; }
+    .q-card p { font-size: 0.84rem; color: #475569; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-area">
+      <h1>「치이카와」 쟁탈전이 비추는 캐릭터 소비의 전환점 대시보드</h1>
+      <p id="subTitle">원문 저자: 단바 고모모 (오울즈컨설팅그룹) | 엑셀(.xlsx/.csv) 업로드 시 실시간 반영</p>
+    </div>
+    <label class="upload-box" title="동일 구조의 엑셀(.xlsx, .xls, .csv) 파일을 선택하세요">
+      <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" />
+      <span class="upload-label">📂 엑셀 파일 불러오기</span>
+      <span id="fileStatus" class="status-pill">기본 데이터 로드됨</span>
+    </label>
+  </header>
+
+  <main>
+    <!-- 1. KPI Cards -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- 2. 4 Charts -->
+    <section class="charts-grid">
+      <div class="panel">
+        <h2>📈 일본 캐릭터 비즈니스 시장 규모 (억 엔)</h2>
+        <div class="chart-box"><canvas id="charMarketChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h2>💊 일본 캡슐토이 시장 급성장 (억 엔, +39.0%)</h2>
+        <div class="chart-box"><canvas id="capsuleChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h2>🧸 해외 완구 시장 내 컬렉터블 비중 (2025)</h2>
+        <div class="chart-box"><canvas id="overseasChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h2>🧠 소비자 심리 조사 (2025년, 7,622명 대상)</h2>
+        <div class="chart-box"><canvas id="psychChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- 3. Filterable Chapter Explorer -->
+    <section class="panel">
+      <h2>🔍 장별 핵심 요약 필터 탐색기</h2>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="setColFilter('all', this)">전체 보기</button>
+        <button class="filter-btn" onclick="setColFilter('title', this)">장 제목</button>
+        <button class="filter-btn" onclick="setColFilter('phenomenon', this)">핵심 현상 및 배경</button>
+        <button class="filter-btn" onclick="setColFilter('cases', this)">주요 사례 및 근거 수치</button>
+        <button class="filter-btn" onclick="setColFilter('implication', this)">기업·사회적 시사점</button>
+        <select id="chapterSelect" class="select-box" onchange="renderTable()">
+          <option value="all">전체 장 (제1장~제6장)</option>
+        </select>
+        <input id="keywordInput" class="search-box" type="search" placeholder="키워드 검색 (예: 해피세트, 캡슐토이, AZism, 중국)" oninput="renderTable()" />
+      </div>
+      <div class="chapter-table-wrap">
+        <table class="data-table">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 4 Core Questions -->
+    <section class="panel">
+      <h2>🧭 기업이 점검해야 할 「열광 매니지먼트」 4대 핵심 질문 (제6장)</h2>
+      <div class="q-grid" id="qGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    const defaultData = {
+      kpis: [
+        { label: "영화 치이카와 누적 관객", val: "1,009만 명", sub: "흥행 수입 146억 엔 돌파 (2026.07)" },
+        { label: "일본 캐릭터 시장 (2026E)", val: "2조 9,635억 엔", sub: "2025년 2조 8,767억 엔 대비 +3.0%" },
+        { label: "일본 캡슐토이 시장 (2025)", val: "1,960억 엔", sub: "전년(1,410억 엔) 대비 +39.0% 급성장" },
+        { label: "해외 컬렉터블 매출 성장률", val: "+32.0%", sub: "2025년 주요 시장 완구 전체의 약 19%" },
+        { label: "절약 피로 경험 비율", val: "약 70%", sub: "7,622명 중 4할 이상 '작은 사치'로 해소" },
+        { label: "작은 사치 1회 예산", val: "1,000엔 미만", sub: "응답자 약 4할이 수백~1,000엔대 선호" }
+      ],
+      chapters: [
+        {
+          id: "제1장",
+          title: "「좋아함」이 「쟁탈전」으로 바뀔 때",
+          phenomenon: "일부 팬의 취미였던 수집이 성인까지 확장되고 한정성·랜덤성·SNS가 결합하며 열광이 전례 없이 증폭됨",
+          cases: "영화 치이카와(관객 1,009만 명, 146억 엔) 특전 전매 대응; 맥도날드 해피세트(2025 폐기 문제 → 2026 앱 구매권·수량 제한)",
+          implication: "마케팅을 넘어 열광을 설계·억제·배분하는 '열광의 거버넌스' 요구",
+          keywords: ["열광의 거버넌스", "쟁탈전"]
+        },
+        {
+          id: "제2장",
+          title: "마니아의 행동이 아니게 된 「모은다」라는 행위",
+          phenomenon: "고액 지출에 신중해지는 대신 소액으로 즐기는 랜덤형 컬렉터블이 일상적 오락으로 정착",
+          cases: "日 캐릭터 시장 2.88조→2.96조 엔 전망; 캡슐토이 1,960억 엔(+39%); 해외 컬렉터블 매출 +32%",
+          implication: "수백 엔의 작은 행복을 추구하는 대중적·일상적 수집 소비 확산",
+          keywords: ["랜덤 컬렉터블", "캡슐토이"]
+        },
+        {
+          id: "제3장",
+          title: "「모으는 것」 그 자체가 엔터테인먼트가 되었다",
+          phenomenon: "절약 피로 속 작은 사치 심리, 체험 소비(고양감·추억·자기표현), 희소성 요소에 SNS 인증 문화가 결합",
+          cases: "7,622명 조사 중 약 7할 '절약 피로', 4할 이상 '작은 사치'로 해소(1회 예산 약 4할이 1,000엔 미만)",
+          implication: "SNS 개봉기·품절 후기가 타인의 욕구를 가시화하여 구매 욕구 증폭",
+          keywords: ["절약 피로", "작은 사치", "SNS 증폭"]
+        },
+        {
+          id: "제4장",
+          title: "물어야 할 것은 소비자의 모럴인가?",
+          phenomenon: "성인 수요 급증으로 본래 타깃인 아동·청소년의 구매 기회 박탈 및 매점·전매 부작용 표면화",
+          cases: "주식회사 AZism 포켓몬 카드 '초·중학생 한정 판매 프레임'(2026.08); 해피세트 어린이 메뉴 본래 목적 훼손",
+          implication: "소비자 도덕성 탓을 넘어 욕구 자극 설계 기술을 가진 기업의 책임 인식 필요",
+          keywords: ["접근성·형평성", "기업 책임"]
+        },
+        {
+          id: "제5장",
+          title: "「너무 많이 사기 어려운 시장」을 설계하기 시작한 나라들",
+          phenomenon: "과도한 사행성·구매 유도를 억제하기 위해 각국 정부가 판매 방식과 정보 개시를 제도적으로 규제 시작",
+          cases: "일본(경품표시법 카드 맞추기 규제), 중국(2023 맹합경영행위규범지인), 싱가포르(2026 내무성 도박 리스크 규제)",
+          implication: "단순 경품 배분 규제를 넘어 확률 개시·구매 상한·연령 제한으로 확대",
+          keywords: ["글로벌 규제", "정보 개시"]
+        },
+        {
+          id: "제6장",
+          title: "기업에 묻는 「열광을 매니지먼트하는 책임」",
+          phenomenon: "매출 극대화 중심에서 '누구에게, 어떻게 전할 것인가'를 고민하는 판매 규칙 재검토 및 업계 연대 필요",
+          cases: "4대 핵심 점검 질문: ①대상 ②구매 한도 ③확률·희소성 정보 ④2차 유통·대량 폐기 등 부의 영향",
+          implication: "'얼마나'에서 '어떻게 갖고 싶게 만들 것인가'로 관점 전환 및 지속 가능한 거버넌스 구축",
+          keywords: ["열광 매니지먼트", "지속 가능성"]
+        }
+      ],
+      questions: [
+        { code: "Q1. 전달 대상 (Target)", title: "누구에게 전할 것인가?", desc: "성인 수요 과열 속 본래 타깃(아동·청소년 등)의 접근성 및 형평성 보장 (예: 초·중학생 한정 판매 프레임, 앱 구매권)" },
+        { code: "Q2. 구매 한도 (Limit)", title: "어디까지 구매를 인정할 것인가?", desc: "매점·전매 및 음식물 대량 폐기 방지를 위한 1인당 구매 수량·횟수 상한 설정" },
+        { code: "Q3. 투명성 (Transparency)", title: "랜덤성·희소성과 확률 정보를 어떻게 다룰 것인가?", desc: "상품 종류, 추첨 규칙, 봉입 확률 및 한정 수량 정보의 명확한 개시로 과몰입·사행성 억제" },
+        { code: "Q4. 외부 효과 (Externality)", title: "2차 유통이나 대량 폐기 등 부의 영향을 낳지 않는가?", desc: "단기 매출 극대화를 넘어 환경·사회적 부작용을 예방하고 팬덤의 열광을 건강하게 유지" }
+      ]
+    };
+
+    let currentColFilter = "all";
+    let charts = {};
+
+    function renderKPIs(kpis) {
+      document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
+        <div class="kpi-card">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-val">${k.val}</div>
+          <div class="kpi-sub">${k.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderCharts() {
+      Object.values(charts).forEach(c => c.destroy());
+
+      charts.charMarket = new Chart(document.getElementById("charMarketChart"), {
+        type: "bar",
+        data: {
+          labels: ["2025년도 (실적)", "2026년도 (예측)"],
+          datasets: [{ label: "시장 규모 (억 엔)", data: [28767, 29635], backgroundColor: ["#2563EB", "#EC4899"], borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false, min: 27000 } } }
+      });
+
+      charts.capsule = new Chart(document.getElementById("capsuleChart"), {
+        type: "bar",
+        data: {
+          labels: ["2024년도 (실적)", "2025년도 (실적)"],
+          datasets: [{ label: "시장 규모 (억 엔)", data: [1410, 1960], backgroundColor: ["#94A3B8", "#F59E0B"], borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+
+      charts.overseas = new Chart(document.getElementById("overseasChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["컬렉터블 완구 (19%)", "기타 일반 완구 (81%)"],
+          datasets: [{ data: [19, 81], backgroundColor: ["#EC4899", "#E2E8F0"], borderWidth: 2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      charts.psych = new Chart(document.getElementById("psychChart"), {
+        type: "bar",
+        data: {
+          labels: ["절약 피로 체감", "작은 사치로 해소", "1회 예산 1,000엔 미만"],
+          datasets: [{ label: "비율 (%)", data: [70, 40, 40], backgroundColor: ["#2563EB", "#10B981", "#F59E0B"], borderRadius: 6 }]
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { max: 100 } } }
+      });
+    }
+
+    function populateChapterSelect(chapters) {
+      const sel = document.getElementById("chapterSelect");
+      sel.innerHTML = `<option value="all">전체 장 (${chapters.length}개)</option>` +
+        chapters.map(c => `<option value="${c.id}">${c.id}: ${c.title}</option>`).join("");
+    }
+
+    function setColFilter(col, btn) {
+      currentColFilter = col;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTable();
+    }
+
+    function renderTable() {
+      const chapVal = document.getElementById("chapterSelect").value;
+      const kw = document.getElementById("keywordInput").value.trim().toLowerCase();
+
+      const cols = [
+        { key: "id", label: "구분" },
+        { key: "title", label: "장 제목" },
+        { key: "phenomenon", label: "핵심 현상 및 배경" },
+        { key: "cases", label: "주요 사례 및 근거 수치" },
+        { key: "implication", label: "기업·사회적 시사점" },
+        { key: "keywords", label: "핵심 키워드" }
+      ];
+
+      const visibleCols = currentColFilter === "all"
+        ? cols
+        : cols.filter(c => c.key === "id" || c.key === currentColFilter || c.key === "keywords");
+
+      document.getElementById("tableHead").innerHTML =
+        `<tr>${visibleCols.map(c => `<th>${c.label}</th>`).join("")}</tr>`;
+
+      const filtered = defaultData.chapters.filter(row => {
+        if (chapVal !== "all" && row.id !== chapVal) return false;
+        if (!kw) return true;
+        return [row.id, row.title, row.phenomenon, row.cases, row.implication, row.keywords.join(" ")]
+          .some(v => v.toLowerCase().includes(kw));
+      });
+
+      document.getElementById("tableBody").innerHTML = filtered.map(row => `
+        <tr>
+          ${visibleCols.map(c => {
+            if (c.key === "id") return `<td><strong>${row.id}</strong></td>`;
+            if (c.key === "keywords") return `<td>${row.keywords.map((k, i) => `<span class="badge ${i % 2 ? 'pink' : ''}">${k}</span>`).join("")}</td>`;
+            return `<td>${row[c.key]}</td>`;
+          }).join("")}
+        </tr>
+      `).join("") || `<tr><td colspan="${visibleCols.length}" style="text-align:center;color:#64748B;">조건에 맞는 데이터가 없습니다.</td></tr>`;
+    }
+
+    function renderQuestions(qs) {
+      document.getElementById("qGrid").innerHTML = qs.map(q => `
+        <div class="q-card">
+          <h3>${q.code}</h3>
+          <div class="q-title">${q.title}</div>
+          <p>${q.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    // Excel Upload Parser
+    document.getElementById("excelInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const wb = XLSX.read(evt.target.result, { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+        const parsedChapters = [];
+        rows.forEach(r => {
+          const c0 = String(r[0] || "").trim();
+          if (/^제\d+장/.test(c0) && r[1]) {
+            parsedChapters.push({
+              id: c0,
+              title: String(r[1] || ""),
+              phenomenon: String(r[2] || ""),
+              cases: String(r[3] || ""),
+              implication: String(r[4] || ""),
+              keywords: String(r[5] || "").split(",").map(s => s.trim()).filter(Boolean)
+            });
+          }
+        });
+
+        if (parsedChapters.length > 0) {
+          defaultData.chapters = parsedChapters;
+          populateChapterSelect(parsedChapters);
+          renderTable();
+          document.getElementById("fileStatus").textContent = `업로드 완료: ${file.name} (${parsedChapters.length}개 장)`;
+        } else {
+          document.getElementById("fileStatus").textContent = `파일 로드됨 (장 구조 미감지, 기본값 유지)`;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    // Init
+    renderKPIs(defaultData.kpis);
+    renderCharts();
+    populateChapterSelect(defaultData.chapters);
+    renderTable();
+    renderQuestions(defaultData.questions);
+  </script>
+</body>
+</html>
